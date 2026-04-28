@@ -1,0 +1,95 @@
+openapi: 3.0.0
+info:
+  title: Stareast Commerce API
+  version: 1.0.0
+  description: Simple in-memory e-commerce API with JWT authentication.
+servers:
+  - url: http://localhost:3000
+paths:
+  /register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  example: newuser@example.com
+                password:
+                  type: string
+                  example: mypass123
+      responses:
+        "201":
+          description: User created
+        "409":
+          description: Email already registered
+  /login:
+    post:
+      summary: Login and receive a JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: alice@example.com
+                password:
+                  type: string
+                  example: alice123
+      responses:
+        "200":
+          description: JWT token
+  /checkout:
+    post:
+      summary: Perform checkout for authenticated user
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paymentMethod, items]
+              properties:
+                paymentMethod:
+                  type: string
+                  enum: [cash, credit_card]
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [productId, quantity]
+                    properties:
+                      productId:
+                        type: integer
+                      quantity:
+                        type: integer
+      responses:
+        "200":
+          description: Checkout result
+        "401":
+          description: Unauthorized
+  /healthcheck:
+    get:
+      summary: API healthcheck
+      responses:
+        "200":
+          description: API status
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
